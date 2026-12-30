@@ -11,6 +11,8 @@ export function Sell() {
   const [file, setFile] = useState<File | null>(null);
   const [rights, setRights] = useState(false);
   const [adult, setAdult] = useState(false);
+  const [free, setFree] = useState(0);
+  useEffect(() => { rpc<number>('free_deposits_left').then(setFree, () => setFree(0)); }, [user]);
   const { busy, error, setError, run } = useAction();
   useEffect(() => { if (!image) return setUrl(''); const u = URL.createObjectURL(image); setUrl(u); return () => URL.revokeObjectURL(u); }, [image]);
   const cents = parsePrice(f.price), tier = TIERS.find((t) => (file?.size ?? 0) <= t.max)!;
@@ -44,11 +46,11 @@ export function Sell() {
       <label className="check"><input type="checkbox" checked={rights} onChange={(e) => { setRights(e.target.checked); setError(''); }} /><span>J’ai le droit de vendre ce jeu et son contenu ne copie pas une œuvre existante.</span></label>
       <label className="check"><input type="checkbox" checked={adult} onChange={(e) => { setAdult(e.target.checked); setError(''); }} /><span>J’ai 18 ans ou plus et j’accepte les <a href="#/conditions" target="_blank" rel="noreferrer">règles de vente</a>.</span></label>
       {error && <p className="err" role="alert">{error}</p>}
-      {user ? <button className="b" disabled={busy}>{busy ? 'Envoi du jeu…' : `Simuler le paiement de ${euro(tier.fee)} et envoyer`}</button> : <a className="b" href="#/connexion/vendre">Se connecter pour déposer un jeu</a>}</form>
+      {user ? <button className="b" disabled={busy}>{busy ? 'Envoi du jeu…' : free ? 'Envoyer, dépôt offert' : `Simuler le paiement de ${euro(tier.fee)} et envoyer`}</button> : <a className="b" href="#/connexion/vendre">Se connecter pour déposer un jeu</a>}</form>
       <aside className="col" style={{ gap: 24 }}>
         <div className="box col"><h2>Aperçu dans la boutique</h2>{url ? <img className="cov" src={url} alt="Couverture de ton jeu" /> : <div className="cov" style={{ background: '#2a2c33', display: 'grid', placeItems: 'center' }}><span className="muted">Ton image ici</span></div>}
           <div className="row between"><strong className="wide" style={{ fontSize: 22 }}>{f.title.trim() || 'Titre de ton jeu'}</strong><strong className="p">{Number.isNaN(cents) ? 'Prix ?' : price(cents)}</strong></div><p className="muted">{f.genre}, par {name || 'toi'}</p></div>
-        <div className="col"><h2>Prix du dépôt, selon la taille</h2>{TIERS.map((t) => <div key={t.fee} className={'tier' + (t === tier ? ' on' : '')}><span>{t.label}</span><strong style={{ fontSize: 22 }}>{euro(t.fee)}</strong></div>)}<p className="fine">Payé une seule fois, puis 10 % de commission sur chaque vente.</p></div>
+        <div className="col"><h2>Prix du dépôt, selon la taille</h2>{free > 0 && <p className="note"><strong>Ton premier dépôt est offert.</strong> {free === 1 ? 'Il reste 1 place' : `Il reste ${free} places`} sur les 50 premières.</p>}{TIERS.map((t) => <div key={t.fee} className={'tier' + (t === tier ? ' on' : '')}><span>{t.label}</span><strong style={{ fontSize: 22 }}>{euro(t.fee)}</strong></div>)}<p className="fine">Payé une seule fois, puis 10 % de commission sur chaque vente.</p></div>
         <div className="box"><h2>Ce que tu touches par vente</h2><strong style={{ fontSize: 32 }}>{Number.isNaN(cents) ? 'Prix ?' : cents > 0 && cents < settings.min_price_cents ? 'Prix trop bas' : 'Environ ' + price(net(cents, settings)).replace('Gratuit', '0\u00a0€')}</strong><p className="fine">Avant TVA, après 10 % de commission et environ 1,5 % + 0,25 € de frais bancaires, pour un jeu acheté seul.</p></div>
       </aside></div></div>;
 }

@@ -33,5 +33,5 @@ const Terms = () => <div className="wrap page narrow"><h1>Règles de vente et re
     <li>Le téléchargement met fin à ce droit, après ton accord exprès.</li><li>Si un jeu ne marche pas ou ne correspond pas à sa fiche, demande un remboursement depuis « Mes jeux ». Le créateur a 30 jours pour le corriger.</li></ul>
   <h2>Pour les créateurs</h2><ul className="col" style={{ margin: 0, paddingLeft: 20 }}>
     <li>Tu dois avoir 18 ans et posséder les droits sur tout le contenu de ton jeu.</li><li>Tu indiques ce qui a été créé avec l’IA et tu montres de vraies images du jeu.</li>
-    <li>Le dépôt coûte 10 €, 15 € ou 25 € selon la taille. Il est remboursé si le jeu est refusé, sauf fraude ou virus.</li><li>La boutique garde 10 % de chaque vente. Les frais bancaires sont déduits de ta part.</li><li>Tes gains sont versés à partir de 25 €.</li></ul>
+    <li>Le dépôt coûte 10 €, 15 € ou 25 € selon la taille. Il est remboursé si le jeu est refusé, sauf fraude ou virus.</li><li>Le premier dépôt est offert aux 50 premiers créateurs.</li><li>La boutique garde 10 % de chaque vente. Les frais bancaires sont déduits de ta part.</li><li>Tes gains sont versés à partir de 25 €.</li></ul>
   <h2>Signaler un jeu</h2><p>Chaque fiche a un lien « Signaler ce jeu ». Nous vérifions les signalements et pouvons retirer un jeu en expliquant pourquoi au créateur.</p></div>;

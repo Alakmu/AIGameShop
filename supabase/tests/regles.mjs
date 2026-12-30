@@ -24,7 +24,10 @@ await as(A,`insert into storage.objects(bucket_id,name,metadata) values('covers'
 const sub=(p,ri=true,f='g.zip')=>`select submit_game('Mon jeu','Une description assez longue.','Action',${p},'Windows','{Code}','${A}/c.png','${A}/${f}',${ri},true) id`;
 ok('price 50 refused',(await as(A,sub(50)))=='ERR price_too_low');ok('rights',(await as(A,sub(500,false)))=='ERR rights_required');ok('missing file',(await as(A,sub(500,true,'z.zip')))=='ERR file_missing');
 r=await as(A,sub(500));const G=r[0]?.id;ok('submitted',G,r);
-r=await as(A,'select fee_cents,status from deposits');ok('fee 10',r[0].fee_cents===1000,r);
+r=await as(A,'select fee_cents,status from deposits');ok('first free',r[0].fee_cents===0,r);
+ok('49 left, none for A',(await as(null,'select free_deposits_left() n'))[0].n===49&&(await as(A,'select free_deposits_left() n'))[0].n===0);
+await as(A,`insert into storage.objects(bucket_id,name,metadata) values('game-files','${A}/h.zip','{"size":1000}'),('game-files','${A}/i.zip','{"size":3221225472}')`);
+r=await as(A,sub(500,true,'h.zip'));r=await as(A,sub(500,true,'i.zip'));r=await as(A,'select fee_cents from deposits order by fee_cents');ok('then 10 and 15',r.map(x=>x.fee_cents).join()==='0,1000,1500',r);
 ok('B cannot see pending',(await as(B,`select 1 from games where id='${G}'`)).length===0);
 ok('B cannot approve',(await as(B,`select review_game('${G}',true,null)`))=='ERR not_allowed');
 ok('creator cannot list pending',(await as(A,`select set_game_listed('${G}',true)`))=='ERR not_found');
@@ -42,7 +45,7 @@ ok('sums',r.reduce((s,i)=>s+i.card_fee_cents,0)===Math.round(729*.015)+25&&r.eve
 const it=r.find(i=>i.game_id===G),it2=r.find(i=>i.game_id===T);
 ok('twice refused',(await as(B,`select checkout_test(array['${G}']::uuid[])`))=='ERR already_owned');
 ok('A sees no purchases',(await as(A,'select * from order_items')).length===0);
-r=await as(A,'select * from my_sales()');ok('A sales',r[0].sold==1&&r[0].creator_cents==it.creator_cents,r);
+r=(await as(A,'select * from my_sales()')).filter(x=>x.game_id===G);ok('A sales',r[0].sold==1&&r[0].creator_cents==it.creator_cents,r);
 const file=`select 1 from storage.objects where bucket_id='game-files'`;
 ok('no file before waiver',(await as(B,file)).length===0);
 ok('waiver needed',(await as(B,`select start_download('${it.id}',false)`))=='ERR waiver_required');
@@ -53,7 +56,7 @@ ok('after dl needs reason',(await as(B,`select request_refund('${it.id}','')`))=
 ok('request',(await as(B,`select request_refund('${it.id}','Le jeu ne démarre pas.') s`))[0].s==='refund_requested');
 ok('B cannot resolve',(await as(B,`select resolve_refund('${it.id}',true)`))=='ERR not_allowed');
 await as(M,`select resolve_refund('${it.id}',true)`);ok('file gone',(await as(B,file)).length===0);
-r=await as(A,'select * from my_sales()');ok('sales 0',r[0].sold==0,r);
+r=(await as(A,'select * from my_sales()')).filter(x=>x.game_id===G);ok('sales 0',r[0].sold==0,r);
 r=await as(A,`delete from storage.objects where name like '%g.zip' returning 1`);ok('cannot delete sold file',r.length===0,r);
 r=await as(null,`select report_game('${G}','Jean','j@x.fr','Copie un personnage connu.')`);ok('anon report',Array.isArray(r),r);
 ok('B no reports',(await as(B,'select * from reports')).length===0);ok('M reports',(await as(M,'select * from reports')).length===1);
